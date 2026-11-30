@@ -3,7 +3,7 @@
   "contract_status": "specification_only",
   "repository": "DreamCo-Technologies/dreamco-swift-platform",
   "coordinator": "DreamCo-Technologies/Dreamcobots",
-  "capability_id": "apple.device_safety",
+  "capability_id": "apple.swift.device_safety",
   "discovery": {
     "mode": "read_only_manifest",
     "code_execution_during_discovery": false
