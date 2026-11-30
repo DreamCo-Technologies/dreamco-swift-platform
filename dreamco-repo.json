@@ -1,20 +1,33 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "repository": "DreamCo-Technologies/dreamco-swift-platform",
-  "capability_domain": "Apple platform capability and resource-safety adapters",
+  "capability_domain": "Native Apple applications; iOS/macOS; SwiftUI; Core ML; Metal.",
   "implementation_language": "swift",
   "version": "0.1.0",
   "status": "foundation",
+  "readiness": "review_pending",
   "entrypoint": "Sources/DreamCoSwiftPlatform/CapabilityGate.swift",
+  "capability_ids": [
+    "apple.swift.device_safety"
+  ],
+  "planned_scope": "Native Apple applications; iOS/macOS; SwiftUI; Core ML; Metal.",
+  "implemented_capabilities": [
+    "Device resource snapshot",
+    "Safe workload admission gate"
+  ],
   "buddy_integration": {
-    "discovery": "read this manifest; do not execute repository code during discovery",
-    "health_contract": "domain healthcheck or test command; adapters must declare their transport",
+    "discovery": "read-only manifest discovery; do not execute repository code during discovery",
     "credentials": "none required for local tests",
-    "execution_mode": "explicit opt-in; no autonomous hardware, cloud deployment, trading, or production actions"
+    "execution_mode": "explicit opt-in; no autonomous hardware, cloud deployment, or production writes"
   },
   "validation": {
     "pull_request_ci": true,
     "unit_tests": true,
-    "security_posture": "least-privilege GitHub Actions token; no secrets in CI"
+    "security_posture": "least-privilege GitHub Actions token; no secrets in CI",
+    "promotion_requires": [
+      "passing CI",
+      "domain owner review",
+      "approved immutable commit SHA"
+    ]
   }
 }
