@@ -20,6 +20,7 @@ public struct BuddyEnvelopePayload: Codable, Equatable {
 
     public func canonicalData() throws -> Data {
         let encoder = JSONEncoder()
+        encoder.keyEncodingStrategy = .convertToSnakeCase
         encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
         return try encoder.encode(self)
     }
@@ -37,13 +38,15 @@ public struct SignedBuddyEnvelope: Equatable {
     }
 
     public func verify(key: Data, expectedRepository: String) -> Bool {
-        guard !key.isEmpty, payload.schema == "dreamco.buddy_envelope.v1",
+        guard !key.isEmpty,
+              payload.schema == "dreamco.buddy_envelope.v1",
               payload.targetRepository == expectedRepository,
               !payload.taskID.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
               !payload.objective.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
               payload.objective.count <= 8000,
-              let signature = Data(hex: signatureHex) else { return false }
-        return HMAC<SHA256>.isValidAuthenticationCode(signature, authenticating: (try? payload.canonicalData()) ?? Data(), using: SymmetricKey(data: key))
+              let signature = Data(hex: signatureHex),
+              let canonical = try? payload.canonicalData() else { return false }
+        return HMAC<SHA256>.isValidAuthenticationCode(signature, authenticating: canonical, using: SymmetricKey(data: key))
     }
 }
 
@@ -52,11 +55,13 @@ public enum EnvelopeError: Error { case missingKey }
 private extension Data {
     init?(hex: String) {
         guard hex.count.isMultiple(of: 2) else { return nil }
-        var result = Data(); var index = hex.startIndex
+        var result = Data()
+        var index = hex.startIndex
         while index < hex.endIndex {
             let next = hex.index(index, offsetBy: 2)
             guard let byte = UInt8(hex[index..<next], radix: 16) else { return nil }
-            result.append(byte); index = next
+            result.append(byte)
+            index = next
         }
         self = result
     }
