@@ -8,7 +8,7 @@
   "readiness": "review_pending",
   "entrypoint": "Sources/DreamCoSwiftPlatform/CapabilityGate.swift",
   "capability_ids": [
-    "apple.swift.device_safety"
+    "dreamco.swift_platform"
   ],
   "planned_scope": "Native Apple applications; iOS/macOS; SwiftUI; Core ML; Metal.",
   "implemented_capabilities": [

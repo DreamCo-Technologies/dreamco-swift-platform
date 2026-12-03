@@ -20,3 +20,8 @@ swift test.
 2. Domain owner reviews safety assumptions and API compatibility.
 3. A tagged version is created only after review.
 4. The central Dreamcobots registry is updated to the reviewed commit SHA.
+
+
+## Buddy capability manifest
+
+`.dreamco/capability.json` declares the local Swift resource-admission gate. It only evaluates a supplied device snapshot; it does not start background work, alter device settings, or perform central Buddy dispatch.

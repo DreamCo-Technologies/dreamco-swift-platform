@@ -1,0 +1,54 @@
+{
+  "schema": "dreamco.specialist_capability_manifest.v1",
+  "manifest_version": "1.0.0",
+  "repository": "DreamCo-Technologies/dreamco-swift-platform",
+  "name": "dreamco-swift-platform",
+  "capability_id": "dreamco.swift_platform",
+  "domain": "apple_platform",
+  "summary": "Swift device resource admission gate that defers work when memory, disk, or low-power constraints make execution unsafe.",
+  "status": "implemented",
+  "implementation_status": "implemented_unverified",
+  "integration": {
+    "orchestrator": "DreamCo-Technologies/Dreamcobots",
+    "orchestrator_component": "Buddy OS / CommandCore",
+    "orchestration_owner": "Dreamcobots",
+    "local_orchestration": false,
+    "routing_contract": "dreamco.specialist_task.v1",
+    "result_contract": "dreamco.specialist_result.v1",
+    "contract_status": "pending",
+    "entrypoints": [
+      "Sources/DreamCoSwiftPlatform/CapabilityGate.swift"
+    ],
+    "supported_operations": [
+      "device_resource_snapshot",
+      "safe_workload_admission_gate"
+    ]
+  },
+  "capabilities": [
+    {
+      "id": "dreamco.swift_platform",
+      "description": "Device resource snapshot; Safe workload admission gate",
+      "status": "implemented",
+      "evidence_refs": [
+        "Sources/DreamCoSwiftPlatform/CapabilityGate.swift",
+        "Tests/DreamCoSwiftPlatformTests/CapabilityGateTests.swift"
+      ]
+    }
+  ],
+  "security": {
+    "data_classification": "unclassified_until_review",
+    "policy_check_required": true,
+    "secrets": "never_commit_or_return_to_orchestrator",
+    "external_side_effects": "disabled_until_explicit_approval",
+    "paid_execution": "disabled_without_per_request_approval"
+  },
+  "verification": {
+    "runtime_verified": false,
+    "tests": [
+      "Tests/DreamCoSwiftPlatformTests/CapabilityGateTests.swift"
+    ],
+    "benchmarks": [],
+    "last_verified_commit": null
+  },
+  "notes": "Local Swift capability gating and unit tests are present in the implementation PR. The module reports resource constraints but does not start background tasks, change device settings, or provide a central Buddy execution adapter; integration remains pending."
+}
