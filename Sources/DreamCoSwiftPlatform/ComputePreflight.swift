@@ -16,10 +16,10 @@ public struct ModelRequirements: Equatable {
     public let minimumRAMBytes: UInt64
     public let minimumDiskBytes: UInt64
     public let requiredAccelerator: String?
-    public let remoteDownloadApproved: Bool
-    public init(minimumRAMBytes: UInt64, minimumDiskBytes: UInt64, requiredAccelerator: String? = nil, remoteDownloadApproved: Bool = false) {
+    public let remoteDownloadRequested: Bool
+    public init(minimumRAMBytes: UInt64, minimumDiskBytes: UInt64, requiredAccelerator: String? = nil, remoteDownloadRequested: Bool = false) {
         self.minimumRAMBytes = minimumRAMBytes; self.minimumDiskBytes = minimumDiskBytes
-        self.requiredAccelerator = requiredAccelerator; self.remoteDownloadApproved = remoteDownloadApproved
+        self.requiredAccelerator = requiredAccelerator; self.remoteDownloadRequested = remoteDownloadRequested
     }
 }
 
@@ -38,6 +38,6 @@ public func preflight(device: LocalDeviceProfile, requirements: ModelRequirement
     if let accelerator = requirements.requiredAccelerator, !device.accelerators.contains(accelerator) {
         return .init(status: "BLOCKED_ACCELERATOR_UNAVAILABLE", deviceID: nil, reason: "Required accelerator is unavailable.")
     }
-    guard !requirements.remoteDownloadApproved else { return .init(status: "BLOCKED_REMOTE_DOWNLOAD_APPROVAL", deviceID: nil, reason: "Remote downloads require a separate explicit approval flow.") }
+    guard !requirements.remoteDownloadRequested else { return .init(status: "BLOCKED_REMOTE_DOWNLOAD_APPROVAL", deviceID: nil, reason: "Remote downloads require a separate explicit approval flow.") }
     return .init(status: "READY_FOR_APPROVAL", deviceID: device.deviceID, reason: "Verified local device meets the declared preflight requirements.")
 }
