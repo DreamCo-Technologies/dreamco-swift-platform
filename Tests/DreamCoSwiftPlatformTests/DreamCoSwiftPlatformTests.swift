@@ -21,6 +21,6 @@ final class DreamCoSwiftPlatformTests: XCTestCase {
         let device = LocalDeviceProfile(deviceID: "unknown", verified: false, availableRAMBytes: 64_000, availableDiskBytes: 64_000)
         XCTAssertEqual(preflight(device: device, requirements: ModelRequirements(minimumRAMBytes: 1, minimumDiskBytes: 1)).status, "BLOCKED_UNVERIFIED_DEVICE")
         let verified = LocalDeviceProfile(deviceID: "local", verified: true, availableRAMBytes: 64_000, availableDiskBytes: 64_000)
-        XCTAssertEqual(preflight(device: verified, requirements: ModelRequirements(minimumRAMBytes: 1, minimumDiskBytes: 1, remoteDownloadApproved: true)).status, "BLOCKED_REMOTE_DOWNLOAD_APPROVAL")
+        XCTAssertEqual(preflight(device: verified, requirements: ModelRequirements(minimumRAMBytes: 1, minimumDiskBytes: 1, remoteDownloadRequested: true)).status, "BLOCKED_REMOTE_DOWNLOAD_APPROVAL")
     }
 }
