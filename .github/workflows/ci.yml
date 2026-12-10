@@ -22,3 +22,30 @@ jobs:
           swift-version: "5.9"
       - run: swift --version
       - run: swift test
+      - name: Validate arena submission manifests
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          expected = {
+              "re-bin-001": {"magic": "DC", "division_id": 18, "status": 1, "payload_len": 256},
+              "vc-index-001": [
+                  {"id": "alpha", "score": 1.0}, {"id": "gamma", "score": 0.6},
+                  {"id": "beta", "score": 0.0}, {"id": "zero", "score": 0.0},
+              ],
+          }
+          for challenge, output in expected.items():
+              directory = Path("arena/submissions") / challenge
+              manifest = json.loads((directory / "submission.json").read_text())
+              assert manifest["schema"] == "dreamco.arena_submission.v1"
+              assert manifest["challenge_id"] == challenge.upper()
+              assert manifest["language"] == "swift"
+              assert manifest["entrypoint"] == "main.swift"
+              assert manifest["expected_output"] == output
+              assert manifest["network_required"] is False and manifest["deterministic"] is True
+              assert (directory / manifest["entrypoint"]).is_file()
+          PY
+      - name: Typecheck arena Swift fixtures without executing them
+        run: |
+          swiftc -typecheck arena/submissions/re-bin-001/main.swift
+          swiftc -typecheck arena/submissions/vc-index-001/main.swift
