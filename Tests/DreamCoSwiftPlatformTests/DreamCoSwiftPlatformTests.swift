@@ -85,7 +85,7 @@ final class DreamCoSwiftPlatformTests: XCTestCase {
         XCTAssertEqual(indexed.status, 0)
         let rows = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(indexed.stdout.utf8)) as? [[String: Any]])
         XCTAssertEqual(rows.compactMap { $0["id"] as? String }, ["alpha", "gamma", "beta", "zero"])
-        XCTAssertEqual(rows.first?["score"] as? Double, 1.0, accuracy: 0.000001)
+        XCTAssertEqual(try XCTUnwrap(rows.first?["score"] as? Double), 1.0, accuracy: 0.000001)
         XCTAssertNotEqual(try run(indexer, input: "3 2\nNaN 0 0\na 1 0 0\n").status, 0)
     }
 
