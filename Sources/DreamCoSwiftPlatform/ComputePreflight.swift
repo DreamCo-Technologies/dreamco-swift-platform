@@ -2,6 +2,8 @@ import Foundation
 
 public struct LocalDeviceProfile: Equatable {
     public let deviceID: String
+    /// Set true only after an independent trusted device-verification step.
+    /// A successful local OS probe is an observation, not attestation.
     public let verified: Bool
     public let availableRAMBytes: UInt64
     public let availableDiskBytes: UInt64
@@ -43,7 +45,7 @@ public func preflight(device: LocalDeviceProfile, requirements: ModelRequirement
         return .init(status: "BLOCKED_INVALID_DEVICE_PROFILE", deviceID: nil, reason: "A verified device must have a non-empty device identifier.")
     }
     guard device.verified else {
-        return .init(status: "BLOCKED_UNVERIFIED_DEVICE", deviceID: nil, reason: "Device capabilities are not verified.")
+        return .init(status: "BLOCKED_UNVERIFIED_DEVICE", deviceID: nil, reason: "Device capabilities are not independently verified.")
     }
     guard requirements.minimumRAMBytes > 0, requirements.minimumDiskBytes > 0 else {
         return .init(status: "BLOCKED_INVALID_REQUIREMENTS", deviceID: nil, reason: "RAM and disk requirements must both be greater than zero.")
@@ -64,5 +66,19 @@ public func preflight(device: LocalDeviceProfile, requirements: ModelRequirement
     guard !requirements.remoteDownloadRequested else {
         return .init(status: "BLOCKED_REMOTE_DOWNLOAD_APPROVAL", deviceID: nil, reason: "Remote downloads require a separate explicit approval flow.")
     }
-    return .init(status: "READY_FOR_APPROVAL", deviceID: device.deviceID, reason: "Verified local device meets the declared preflight requirements.")
+    return .init(status: "READY_FOR_APPROVAL", deviceID: device.deviceID, reason: "Independently verified local device meets the declared preflight requirements.")
+}
+
+/// Converts a live OS observation into a preflight profile without promoting
+/// that observation to a trusted device attestation.
+public extension LocalDeviceProfile {
+    init(snapshot: DeviceProbeSnapshot) {
+        self.init(
+            deviceID: snapshot.deviceID,
+            verified: false,
+            availableRAMBytes: snapshot.availableRAMBytes,
+            availableDiskBytes: snapshot.availableDiskBytes,
+            accelerators: snapshot.accelerators
+        )
+    }
 }
