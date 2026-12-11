@@ -97,8 +97,8 @@ final class DreamCoSwiftPlatformTests: XCTestCase {
         let errors = Pipe()
         process.standardError = errors
         try process.run()
-        process.waitUntilExit()
         let diagnostic = String(data: errors.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
+        process.waitUntilExit()
         XCTAssertEqual(process.terminationStatus, 0, "Swift Arena compilation failed: \(diagnostic)")
         return output
     }
@@ -110,7 +110,7 @@ final class DreamCoSwiftPlatformTests: XCTestCase {
         let stdout = Pipe()
         process.standardInput = stdin
         process.standardOutput = stdout
-        process.standardError = Pipe()
+        process.standardError = FileHandle.nullDevice
         try process.run()
         stdin.fileHandleForWriting.write(Data(input.utf8))
         try stdin.fileHandleForWriting.close()
