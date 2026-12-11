@@ -7,7 +7,8 @@ Swift platform engineering for Apple applications, local compute preflight, and 
 - CryptoKit HMAC-SHA256 BuddyEnvelope signing and constant-time signature verification.
 - Canonical JSON encoding, bounded payload validation, and repository-target binding.
 - Local compute preflight for device identity, RAM, disk, and accelerator requirements.
-- Read-only local resource observation for RAM, disk, architecture, and Metal availability where supported.
+- Read-only local resource observation for RAM, disk, architecture, Metal availability, and Low Power Mode where supported.
+- Workload admission blocks Low Power Mode and requires independent device verification before returning READY_FOR_APPROVAL.
 - Explicit trust boundary: OS observations are not hardware attestation and cannot independently authorize work.
 - Explicit approval boundary: preflight never starts execution, downloads model weights, or performs external side effects.
 - Swift Arena submissions for RE-BIN-001, VC-INDEX-001, and VC-LOG-001 with executable contract tests.
