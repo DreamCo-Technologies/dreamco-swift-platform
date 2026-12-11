@@ -20,6 +20,7 @@ public struct DeviceProbeSnapshot: Equatable {
     public let accelerators: Set<String>
     public let capturedAt: String
     public let verificationLevel: String
+    public let lowPowerModeActive: Bool
 
     public var isUsableObservation: Bool {
         totalRAMBytes > 0 && availableRAMBytes > 0 && availableDiskBytes > 0
@@ -61,8 +62,18 @@ public enum DeviceProbe {
             availableDiskBytes: diskNumber.uint64Value,
             accelerators: accelerators,
             capturedAt: formatter.string(from: Date()),
-            verificationLevel: "local_os_observation_not_hardware_attestation"
+            verificationLevel: "local_os_observation_not_hardware_attestation",
+            lowPowerModeActive: lowPowerModeActive()
         )
+    }
+
+    private static func lowPowerModeActive() -> Bool {
+        #if os(macOS) || os(iOS)
+        if #available(macOS 12.0, iOS 9.0, *) {
+            return ProcessInfo.processInfo.isLowPowerModeEnabled
+        }
+        #endif
+        return false
     }
 
     private static func architecture() -> String {
