@@ -1,18 +1,40 @@
 name: Swift Platform CI
+
 on:
   push:
     branches: [main]
   pull_request:
   workflow_dispatch:
+
 permissions:
   contents: read
+
+concurrency:
+  group: swift-platform-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
+    name: Swift package build and security-contract tests
     runs-on: macos-15
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - name: Check out source
+        uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Run Swift tests
-        run: swift test
+
+      - name: Select Swift toolchain
+        run: swift --version
+
+      - name: Resolve package dependencies
+        run: swift package resolve
+
+      - name: Build release library
+        run: swift build --configuration release
+
+      - name: Run unit, security-contract, and compiled Arena tests
+        run: swift test --parallel
+
+      - name: Verify no uncommitted generated changes
+        run: git diff --exit-code
