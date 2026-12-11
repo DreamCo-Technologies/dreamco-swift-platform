@@ -1,4 +1,4 @@
-name: Swift Platform CI
+name: Swift Platform Production Validation
 
 on:
   push:
@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: swift-platform-ci-${{ github.workflow }}-${{ github.ref }}
+  group: swift-platform-production-validation-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
