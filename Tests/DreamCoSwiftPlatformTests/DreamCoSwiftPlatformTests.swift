@@ -49,6 +49,9 @@ final class DreamCoSwiftPlatformTests: XCTestCase {
         let lowDisk = LocalDeviceProfile(deviceID: "local", verified: true, availableRAMBytes: 10_000, availableDiskBytes: 99)
         XCTAssertEqual(preflight(device: lowDisk, requirements: ModelRequirements(minimumRAMBytes: 1, minimumDiskBytes: 100)).status, "BLOCKED_INSUFFICIENT_DISK")
 
+        let lowPower = LocalDeviceProfile(deviceID: "local", verified: true, availableRAMBytes: 10_000, availableDiskBytes: 10_000, lowPowerModeActive: true)
+        XCTAssertEqual(preflight(device: lowPower, requirements: ModelRequirements(minimumRAMBytes: 1, minimumDiskBytes: 1)).status, "BLOCKED_LOW_POWER_MODE")
+
         let noAccelerator = LocalDeviceProfile(deviceID: "local", verified: true, availableRAMBytes: 10_000, availableDiskBytes: 10_000)
         XCTAssertEqual(preflight(device: noAccelerator, requirements: ModelRequirements(minimumRAMBytes: 1, minimumDiskBytes: 1, requiredAccelerator: "metal")).status, "BLOCKED_ACCELERATOR_UNAVAILABLE")
     }
