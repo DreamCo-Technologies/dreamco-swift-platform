@@ -8,13 +8,15 @@ public struct LocalDeviceProfile: Equatable {
     public let availableRAMBytes: UInt64
     public let availableDiskBytes: UInt64
     public let accelerators: Set<String>
+    public let lowPowerModeActive: Bool
 
-    public init(deviceID: String, verified: Bool, availableRAMBytes: UInt64, availableDiskBytes: UInt64, accelerators: Set<String> = []) {
+    public init(deviceID: String, verified: Bool, availableRAMBytes: UInt64, availableDiskBytes: UInt64, accelerators: Set<String> = [], lowPowerModeActive: Bool = false) {
         self.deviceID = deviceID
         self.verified = verified
         self.availableRAMBytes = availableRAMBytes
         self.availableDiskBytes = availableDiskBytes
         self.accelerators = accelerators
+        self.lowPowerModeActive = lowPowerModeActive
     }
 }
 
@@ -47,6 +49,9 @@ public func preflight(device: LocalDeviceProfile, requirements: ModelRequirement
     guard device.verified else {
         return .init(status: "BLOCKED_UNVERIFIED_DEVICE", deviceID: nil, reason: "Device capabilities are not independently verified.")
     }
+    guard !device.lowPowerModeActive else {
+        return .init(status: "BLOCKED_LOW_POWER_MODE", deviceID: nil, reason: "Low Power Mode is active; defer this workload until the device is in an approved power state.")
+    }
     guard requirements.minimumRAMBytes > 0, requirements.minimumDiskBytes > 0 else {
         return .init(status: "BLOCKED_INVALID_REQUIREMENTS", deviceID: nil, reason: "RAM and disk requirements must both be greater than zero.")
     }
@@ -78,7 +83,8 @@ public extension LocalDeviceProfile {
             verified: false,
             availableRAMBytes: snapshot.availableRAMBytes,
             availableDiskBytes: snapshot.availableDiskBytes,
-            accelerators: snapshot.accelerators
+            accelerators: snapshot.accelerators,
+            lowPowerModeActive: snapshot.lowPowerModeActive
         )
     }
 }
