@@ -3,12 +3,18 @@ import XCTest
 
 final class DreamCoSwiftPlatformTests: XCTestCase {
     func testEnvelopeSignatureMatchesCrossLanguageVector() throws {
-        let payload = BuddyEnvelopePayload(taskID: "t1", targetRepository: "DreamCo-Technologies/dreamco-swift-platform", objective: "preflight", issuedAt: "2026-12-03T00:00:00Z")
+        let payload = BuddyEnvelopePayload(taskID: "t1", targetRepository: "DreamCo-Technologies/Dreamcobots", objective: "cross-language-vector", issuedAt: "2026-12-03T00:00:00Z")
         let signed = try SignedBuddyEnvelope(payload: payload, key: Data("test-key".utf8))
-        XCTAssertEqual(signed.signatureHex, "a7e94898e504e44db4178ba6a0bc4fc303e8f221c3fb14486f597cfc54d91ec5")
-        XCTAssertTrue(signed.verify(key: Data("test-key".utf8), expectedRepository: "DreamCo-Technologies/dreamco-swift-platform"))
-        XCTAssertFalse(signed.verify(key: Data("wrong".utf8), expectedRepository: "DreamCo-Technologies/dreamco-swift-platform"))
+        XCTAssertEqual(signed.signatureHex, "383b57f271466bfb5540ddafce9916c103792209d8d7c9c2053673c0455d6a9c")
+        XCTAssertTrue(signed.verify(key: Data("test-key".utf8), expectedRepository: "DreamCo-Technologies/Dreamcobots"))
+        XCTAssertFalse(signed.verify(key: Data("wrong".utf8), expectedRepository: "DreamCo-Technologies/Dreamcobots"))
         XCTAssertFalse(signed.verify(key: Data("test-key".utf8), expectedRepository: "DreamCo-Technologies/another-repo"))
+    }
+
+    func testObjectiveLimitUsesUTF8BytesLikeRust() throws {
+        let payload = BuddyEnvelopePayload(taskID: "t1", targetRepository: "DreamCo-Technologies/Dreamcobots", objective: String(repeating: "é", count: 4001), issuedAt: "2026-12-03T00:00:00Z")
+        let signed = try SignedBuddyEnvelope(payload: payload, key: Data("test-key".utf8))
+        XCTAssertFalse(signed.verify(key: Data("test-key".utf8), expectedRepository: "DreamCo-Technologies/Dreamcobots"))
     }
 
     func testEnvelopeRejectsTamperingMalformedSignaturesAndOversizedPayloads() throws {
@@ -16,10 +22,10 @@ final class DreamCoSwiftPlatformTests: XCTestCase {
         let signed = try SignedBuddyEnvelope(payload: original, key: Data("test-key".utf8))
         let changed = BuddyEnvelopePayload(taskID: "task-1", targetRepository: "DreamCo-Technologies/dreamco-swift-platform", objective: "different objective", issuedAt: "2026-12-03T00:00:00Z")
         let tampered = SignedBuddyEnvelope(payload: changed, signatureHex: signed.signatureHex)
-        XCTAssertFalse(tampered.verify(key: Data("test-key".utf8), expectedRepository: "DreamCo-Technologies/dreamco-swift-platform"))
+        XCTAssertFalse(tampered.verify(key: Data("test-key".utf8), expectedRepository: "DreamCo-Technologies/Dreamcobots"))
 
         let malformed = SignedBuddyEnvelope(payload: original, signatureHex: "not-a-signature")
-        XCTAssertFalse(malformed.verify(key: Data("test-key".utf8), expectedRepository: "DreamCo-Technologies/dreamco-swift-platform"))
+        XCTAssertFalse(malformed.verify(key: Data("test-key".utf8), expectedRepository: "DreamCo-Technologies/Dreamcobots"))
         XCTAssertThrowsError(try SignedBuddyEnvelope(payload: original, key: Data()))
         let oversized = BuddyEnvelopePayload(taskID: "task-1", targetRepository: "DreamCo-Technologies/dreamco-swift-platform", objective: String(repeating: "x", count: 8_001), issuedAt: "2026-12-03T00:00:00Z")
         XCTAssertThrowsError(try SignedBuddyEnvelope(payload: oversized, key: Data("test-key".utf8)))
