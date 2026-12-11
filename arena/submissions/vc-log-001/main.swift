@@ -95,8 +95,31 @@ func normalize(_ lines: [String]) -> [String: Any] {
     ]
 }
 
-let inputData = FileHandle.standardInput.readDataToEndOfFile()
-guard let input = String(data: inputData, encoding: .utf8) else { exit(2) }
+let maxTotalInputBytes = 1048576
+let maxInputLines = 16384
+func readBoundedInput() -> String? {
+    var data = Data()
+    var lineBytes = 0
+    var lineCount = 1
+    while true {
+        let chunk = FileHandle.standardInput.readData(ofLength: 4096)
+        if chunk.isEmpty { break }
+        for byte in chunk {
+            if data.count >= maxTotalInputBytes { return nil }
+            if byte == 0x0a {
+                lineBytes = 0
+                lineCount += 1
+                if lineCount > maxInputLines { return nil }
+            } else {
+                lineBytes += 1
+                if lineBytes > 65536 { return nil }
+            }
+            data.append(byte)
+        }
+    }
+    return String(data: data, encoding: .utf8)
+}
+guard let input = readBoundedInput() else { exit(2) }
 var lines = input.components(separatedBy: "\n")
 if input.hasSuffix("\n") { lines.removeLast() }
 let output = normalize(lines)
