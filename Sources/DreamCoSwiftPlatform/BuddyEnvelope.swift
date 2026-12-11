@@ -45,6 +45,13 @@ public struct SignedBuddyEnvelope: Equatable {
     public let payload: BuddyEnvelopePayload
     public let signatureHex: String
 
+    /// Reconstructs an envelope received from an untrusted transport.
+    /// Call verify(key:expectedRepository:) before trusting or executing it.
+    public init(payload: BuddyEnvelopePayload, signatureHex: String) {
+        self.payload = payload
+        self.signatureHex = signatureHex
+    }
+
     public init(payload: BuddyEnvelopePayload, key: Data) throws {
         guard !key.isEmpty else { throw EnvelopeError.missingKey }
         guard payload.isWithinContractLimits else { throw EnvelopeError.invalidPayload }
