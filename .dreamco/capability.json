@@ -5,9 +5,9 @@
   "name": "dreamco-swift-platform",
   "capability_id": "dreamco.swift_platform",
   "domain": "apple_platform",
-  "summary": "Swift and Apple-platform application/runtime capabilities.",
-  "status": "catalogued",
-  "implementation_status": "not_verified",
+  "summary": "Read-only local Apple device resource probing and approval-gated workload preflight, alongside repository-bound BuddyEnvelope HMAC verification.",
+  "status": "implemented",
+  "implementation_status": "implemented_unverified",
   "integration": {
     "orchestrator": "DreamCo-Technologies/Dreamcobots",
     "orchestrator_component": "Buddy OS / CommandCore",
@@ -16,14 +16,23 @@
     "routing_contract": "dreamco.specialist_task.v1",
     "result_contract": "dreamco.specialist_result.v1",
     "contract_status": "pending",
-    "entrypoints": [],
-    "supported_operations": []
+    "entrypoints": [
+      "DeviceProbe.capture",
+      "preflight",
+      "SignedBuddyEnvelope.verify"
+    ],
+    "supported_operations": [
+      "local_ram_disk_architecture_probe",
+      "metal_availability_probe",
+      "model_resource_preflight",
+      "buddy_envelope_signature_verification"
+    ]
   },
   "capabilities": [
     {
       "id": "dreamco.swift_platform",
-      "description": "Swift and Apple-platform application/runtime capabilities.",
-      "status": "catalogued",
+      "description": "Read-only local device resource observation, workload admission preflight, and signed Buddy envelope verification.",
+      "status": "implemented",
       "evidence_refs": []
     }
   ],
@@ -40,5 +49,5 @@
     "benchmarks": [],
     "last_verified_commit": null
   },
-  "notes": "Manifest-only federation scaffold. This file does not claim that executable code, provider adapters, runtime endpoints, tests, or production capability are present. Buddy remains the sole orchestrator; implementation and contract tests must be added before routing."
+  "notes": "Local resource probing and approval-only preflight are implemented. Observations are OS-reported and are not hardware attestation. No model download, workload execution, device actuation, or Buddy dispatch is enabled; runtime verification remains false."
 }
