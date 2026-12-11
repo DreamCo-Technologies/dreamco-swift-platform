@@ -14,11 +14,13 @@ func asciiTrim(_ value: String) -> String {
 }
 
 func isASCII(_ value: String) -> Bool {
-    value.unicodeScalars.allSatisfy { $0.isASCII }
+    value.unicodeScalars.allSatisfy { $0.isASCII && $0.value >= 0x20 && $0.value != 0x7f }
 }
 
 func isScalar(_ value: Any) -> Bool {
-    value is String || value is NSNumber || value is NSNull
+    if value is String || value is NSNull { return true }
+    guard let number = value as? NSNumber else { return false }
+    return number.doubleValue.isFinite && abs(number.doubleValue) <= 9_007_199_254_740_991
 }
 
 func normalize(_ lines: [String]) -> [String: Any] {
