@@ -1,0 +1,21 @@
+# Build artifacts
+.build/
+build/
+dist/
+target/
+.gradle/
+.swiftpm/
+.DS_Store
+*.o
+*.a
+*.so
+*.dylib
+*.class
+*.jar
+__pycache__/
+.pytest_cache/
+.venv/
+coverage/
+.env
+.env.*
+!.env.example
