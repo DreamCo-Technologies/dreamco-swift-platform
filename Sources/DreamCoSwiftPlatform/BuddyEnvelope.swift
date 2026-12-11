@@ -43,7 +43,7 @@ public struct SignedBuddyEnvelope: Equatable {
               payload.targetRepository == expectedRepository,
               !payload.taskID.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
               !payload.objective.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-              payload.objective.count <= 8000,
+              payload.objective.utf8.count <= 8000,
               let signature = Data(hex: signatureHex),
               let canonical = try? payload.canonicalData() else { return false }
         return HMAC<SHA256>.isValidAuthenticationCode(signature, authenticating: canonical, using: SymmetricKey(data: key))
