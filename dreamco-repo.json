@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.1",
+  "repository": "DreamCo-Technologies/dreamco-swift-platform",
+  "capability_domain": "Native Apple applications; iOS/macOS; Swift; Core ML; Metal resource observation.",
+  "implementation_language": "swift",
+  "version": "0.2.0",
+  "status": "implemented",
+  "readiness": "implemented_unverified",
+  "entrypoint": "Sources/DreamCoSwiftPlatform/ComputePreflight.swift",
+  "capability_ids": [
+    "dreamco.swift_platform"
+  ],
+  "implemented_capabilities": [
+    "BuddyEnvelope HMAC signing and verification",
+    "Bounded compute preflight with explicit approval boundary",
+    "Read-only local RAM, disk, architecture, Metal, and Low Power Mode observation",
+    "Swift Arena RE-BIN-001 executable fixture",
+    "Swift Arena VC-INDEX-001 executable fixture",
+    "Swift Arena VC-LOG-001 executable fixture"
+  ],
+  "buddy_integration": {
+    "orchestrator": "DreamCo-Technologies/Dreamcobots",
+    "discovery": "read-only manifest discovery; do not execute repository code during discovery",
+    "credentials": "none required for local tests",
+    "executable_adapter_available": false,
+    "execution_mode": "not_implemented; no autonomous hardware, cloud deployment, or production writes"
+  },
+  "validation": {
+    "pull_request_ci": true,
+    "unit_tests": true,
+    "security_posture": "least-privilege GitHub Actions token; no secrets in CI",
+    "production_ready": false,
+    "promotion_requires": [
+      "passing CI on exact commit",
+      "domain owner review",
+      "independent device verification",
+      "sandbox and runtime integration evidence",
+      "approved immutable commit SHA"
+    ]
+  }
+}
