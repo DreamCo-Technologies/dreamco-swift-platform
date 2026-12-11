@@ -25,6 +25,8 @@
     "supported_operations": [
       "local_ram_disk_architecture_probe",
       "metal_availability_probe",
+      "low_power_mode_observation",
+      "low_power_mode_admission_block",
       "approval_gated_model_resource_preflight",
       "buddy_envelope_signature_verification",
       "deterministic_arena_fixture_execution"
