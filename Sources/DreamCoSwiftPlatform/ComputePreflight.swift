@@ -41,3 +41,17 @@ public func preflight(device: LocalDeviceProfile, requirements: ModelRequirement
     guard !requirements.remoteDownloadRequested else { return .init(status: "BLOCKED_REMOTE_DOWNLOAD_APPROVAL", deviceID: nil, reason: "Remote downloads require a separate explicit approval flow.") }
     return .init(status: "READY_FOR_APPROVAL", deviceID: device.deviceID, reason: "Verified local device meets the declared preflight requirements.")
 }
+
+
+public extension LocalDeviceProfile {
+    /// Converts a live, read-only OS observation into the existing approval-gated preflight input.
+    init(snapshot: DeviceProbeSnapshot) {
+        self.init(
+            deviceID: snapshot.deviceID,
+            verified: snapshot.verified,
+            availableRAMBytes: snapshot.availableRAMBytes,
+            availableDiskBytes: snapshot.availableDiskBytes,
+            accelerators: snapshot.accelerators
+        )
+    }
+}

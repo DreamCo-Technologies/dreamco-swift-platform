@@ -13,3 +13,8 @@ swift test
 ```
 
 The library is a preflight/contract layer. Apple device-specific deployment, sandbox entitlements, model loading, and performance benchmarking remain separate evidence gates.
+
+
+## Local hardware preflight
+
+`DeviceProbe.capture()` reads the local OS memory, disk, architecture, and available Metal device information where supported. It does not download models, execute workloads, change power settings, or contact a service. The resulting snapshot is an OS observation, not hardware attestation. Feed it to `LocalDeviceProfile(snapshot:)` and `preflight` to determine whether a declared workload is eligible for human approval; preflight never starts execution.
