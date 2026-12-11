@@ -15,9 +15,9 @@ concurrency:
 
 jobs:
   test:
-    name: Swift package build and security-contract tests
+    name: Swift package build and Arena contract tests
     runs-on: macos-15
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -35,6 +35,11 @@ jobs:
 
       - name: Run unit, security-contract, and compiled Arena tests
         run: swift test --parallel
+
+      - name: Build and verify VC-LOG-001 submission
+        run: |
+          swiftc -O arena/submissions/vc-log-001/main.swift -o /tmp/vc-log-001
+          python3 tests/test_vc_log_submission.py /tmp/vc-log-001
 
       - name: Verify no uncommitted generated changes
         run: git diff --exit-code
