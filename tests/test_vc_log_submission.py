@@ -46,13 +46,13 @@ class VCLogSubmissionTests(unittest.TestCase):
     def test_nested_optional_values_fail_with_stable_error(self):
         result = self.run_payload('{"event_id":"x","timestamp":"t","event_type":"create","nested":{"x":1}}')
         self.assertEqual(json.loads(result.stdout)["malformed"], [
-            {"line": 1, "error": "optional_fields_must_be_scalar_or_keys_unique_after_trim"}
+            {"line": 1, "error": "optional_fields_must_be_scalar"}
         ])
 
     def test_duplicate_normalized_keys_fail_closed(self):
         result = self.run_payload('{"event_id":"x"," event_id ":"y","timestamp":"t","event_type":"create"}')
         self.assertEqual(json.loads(result.stdout)["malformed"], [
-            {"line": 1, "error": "optional_fields_must_be_scalar_or_keys_unique_after_trim"}
+            {"line": 1, "error": "optional_fields_must_be_scalar"}
         ])
 
     def test_non_ascii_required_fields_and_unsafe_numbers_are_rejected(self):
@@ -62,7 +62,7 @@ class VCLogSubmissionTests(unittest.TestCase):
         )
         self.assertEqual([row["error"] for row in json.loads(result.stdout)["malformed"]], [
             "required_fields_must_be_nonempty_ascii_strings",
-            "optional_fields_must_be_scalar_or_keys_unique_after_trim",
+            "optional_fields_must_be_scalar",
         ])
 
 
