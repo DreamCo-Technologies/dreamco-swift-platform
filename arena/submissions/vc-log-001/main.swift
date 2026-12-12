@@ -89,7 +89,7 @@ func normalize(_ lines: [String]) -> [String: Any] {
             fields[normalizedKey] = value
         }
         if invalidOptional {
-            malformed.append(["line": lineNumber, "error": "optional_fields_must_be_scalar_or_keys_unique_after_trim"])
+            malformed.append(["line": lineNumber, "error": "optional_fields_must_be_scalar"])
             continue
         }
 
