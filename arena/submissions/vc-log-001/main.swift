@@ -17,6 +17,34 @@ func isASCII(_ value: String) -> Bool {
     value.unicodeScalars.allSatisfy { $0.isASCII && $0.value >= 0x20 && $0.value != 0x7f }
 }
 
+func isCanonicalTimestamp(_ value: String) -> Bool {
+    let bytes = Array(value.utf8)
+    guard bytes.count == 27 else { return false }
+    let separators: [Int: UInt8] = [4: 45, 7: 45, 10: 84, 13: 58, 16: 58, 19: 46, 26: 90]
+    for index in bytes.indices {
+        if let expected = separators[index] {
+            if bytes[index] != expected { return false }
+        } else if bytes[index] < 48 || bytes[index] > 57 {
+            return false
+        }
+    }
+    func number(_ start: Int, _ count: Int) -> Int {
+        bytes[start..<(start + count)].reduce(0) { $0 * 10 + Int($1 - 48) }
+    }
+    let year = number(0, 4)
+    let month = number(5, 2)
+    let day = number(8, 2)
+    let hour = number(11, 2)
+    let minute = number(14, 2)
+    let second = number(17, 2)
+    guard year >= 1, month >= 1, month <= 12, hour <= 23, minute <= 59, second <= 59 else {
+        return false
+    }
+    let leapYear = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+    let monthDays = [31, leapYear ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+    return day >= 1 && day <= monthDays[month - 1]
+}
+
 func isScalar(_ value: Any) -> Bool {
     if value is String || value is NSNull { return true }
     guard let number = value as? NSNumber else { return false }
@@ -61,7 +89,7 @@ func normalize(_ lines: [String]) -> [String: Any] {
             fields[normalizedKey] = value
         }
         if invalidOptional {
-            malformed.append(["line": lineNumber, "error": "optional_fields_must_be_scalar_or_keys_unique_after_trim"])
+            malformed.append(["line": lineNumber, "error": "optional_fields_must_be_scalar"])
             continue
         }
 
@@ -77,6 +105,11 @@ func normalize(_ lines: [String]) -> [String: Any] {
         guard !eventID.isEmpty, !timestamp.isEmpty, !eventType.isEmpty,
               isASCII(eventID), isASCII(timestamp), isASCII(eventType) else {
             malformed.append(["line": lineNumber, "error": "required_fields_must_be_nonempty_ascii_strings"])
+            continue
+        }
+
+        guard isCanonicalTimestamp(timestamp) else {
+            malformed.append(["line": lineNumber, "error": "timestamp_must_be_canonical_utc_microseconds"])
             continue
         }
 
@@ -100,12 +133,13 @@ func normalize(_ lines: [String]) -> [String: Any] {
     ]
 }
 
-let maxTotalInputBytes = 1_048_576
-let maxInputLines = 16_384
+let maxTotalInputBytes = 16_777_216
+let maxInputLines = 100_000
 func readBoundedInput() -> String? {
     var data = Data()
     var lineBytes = 0
-    var lineCount = 1
+    var lineCount = 0
+    var hasPendingLine = false
     while true {
         let chunk = FileHandle.standardInput.readData(ofLength: 4096)
         if chunk.isEmpty { break }
@@ -114,19 +148,25 @@ func readBoundedInput() -> String? {
             if byte == 0x0a {
                 lineBytes = 0
                 lineCount += 1
+                hasPendingLine = false
                 if lineCount > maxInputLines { return nil }
             } else {
+                hasPendingLine = true
                 lineBytes += 1
                 if lineBytes > 65_536 { return nil }
             }
             data.append(byte)
         }
     }
+    if hasPendingLine {
+        lineCount += 1
+        if lineCount > maxInputLines { return nil }
+    }
     return String(data: data, encoding: .utf8)
 }
 guard let input = readBoundedInput() else { exit(2) }
-var lines = input.components(separatedBy: "\n")
-if input.hasSuffix("\n") { lines.removeLast() }
+var lines = input.isEmpty ? [] : input.components(separatedBy: "\n")
+if input.hasSuffix("\n") && !lines.isEmpty { lines.removeLast() }
 let output = normalize(lines)
 guard let outputData = try? JSONSerialization.data(withJSONObject: output, options: [.sortedKeys]),
       let outputText = String(data: outputData, encoding: .utf8) else { exit(2) }
