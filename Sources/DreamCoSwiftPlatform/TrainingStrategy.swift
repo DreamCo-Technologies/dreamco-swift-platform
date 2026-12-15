@@ -199,7 +199,7 @@ public struct TrainingStepMetrics: Codable, Equatable {
     public let values: [String: Double]
 
     public init(tokensProcessed: Int, values: [String: Double] = [:]) throws {
-        guard tokensProcessed >= 0, values.values.allSatisfy { $0.isFinite } else {
+        guard tokensProcessed >= 0, values.values.allSatisfy({ $0.isFinite }) else {
             throw TrainingStrategyError.invalidConfiguration("Training metrics must be finite and token counts non-negative.")
         }
         self.tokensProcessed = tokensProcessed
