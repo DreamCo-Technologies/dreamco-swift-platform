@@ -16,7 +16,10 @@
     "Read-only local RAM, disk, architecture, Metal, and Low Power Mode observation",
     "Swift Arena RE-BIN-001 executable fixture",
     "Swift Arena VC-INDEX-001 executable fixture",
-    "Swift Arena VC-LOG-001 executable fixture"
+    "Swift Arena VC-LOG-001 executable fixture",
+    "Native Swift TrainerStrategy lifecycle and typed training evidence contract",
+    "Higher-order n-gram Markov baseline with additive smoothing and perplexity",
+    "Verified training/private-holdout dataset binding and fail-closed checkpoint export"
   ],
   "buddy_integration": {
     "orchestrator": "DreamCo-Technologies/Dreamcobots",
@@ -36,6 +39,7 @@
       "independent device verification",
       "sandbox and runtime integration evidence",
       "approved immutable commit SHA"
-    ]
+    ],
+    "readiness": "implemented_unverified"
   }
 }
