@@ -15,6 +15,15 @@ Swift platform engineering for Apple applications, local compute preflight, and 
 - Explicit approval boundary: preflight never starts execution, downloads model weights, or performs external side effects.
 - Swift Arena submissions for RE-BIN-001, VC-INDEX-001, and VC-LOG-001 with executable contract tests.
 
+## Training strategy support (initial statistical baseline)
+
+- Native Swift `TrainingStrategy` protocol with typed prepare, train-step, evaluate, and checkpoint-export operations.
+- Higher-order n-gram Markov baseline with additive smoothing and private-holdout perplexity evaluation.
+- Direction-aware metric comparisons, immutable dataset/split identities, train/holdout record isolation, and license/provenance receipt checks.
+- Checkpoint export uses a unique staging file, verifies the SHA-256 manifest against actual bytes, refuses existing destinations, and writes auditable JSONL evidence.
+
+This is an initial statistical strategy implementation, not a neural model executor. DoRA, AFT assistant-label masking, foundation-model training, preference optimization, multi-model distillation, and production model inference remain unimplemented until their own native implementations and end-to-end tests pass.
+
 ## Development
 
 Requires Swift 5.9 or newer on macOS.
