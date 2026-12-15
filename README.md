@@ -2,6 +2,8 @@
 
 Swift platform engineering for Apple applications, local compute preflight, and privacy-aware client runtimes in the DreamCo engineering network.
 
+**Shared architecture:** [Dreamcobots upstream and cross-language Arena integration](docs/DREAMCOBOTS_UPSTREAM_INTEGRATION.md). Dreamcobots owns shared Buddy contracts, challenge definitions, evidence policy, and task-selection rules; this repository owns native Swift implementations and Apple-platform capabilities.
+
 ## Implemented package capabilities
 
 - CryptoKit HMAC-SHA256 BuddyEnvelope signing and constant-time signature verification.
