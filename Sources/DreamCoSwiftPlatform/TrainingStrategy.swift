@@ -199,7 +199,7 @@ public struct TrainingStepMetrics: Codable, Equatable {
     public let values: [String: Double]
 
     public init(tokensProcessed: Int, values: [String: Double] = [:]) throws {
-        guard tokensProcessed >= 0, values.values.allSatisfy(\.isFinite) else {
+        guard tokensProcessed >= 0, values.values.allSatisfy { $0.isFinite } else {
             throw TrainingStrategyError.invalidConfiguration("Training metrics must be finite and token counts non-negative.")
         }
         self.tokensProcessed = tokensProcessed
@@ -225,6 +225,19 @@ public struct TrainingCheckpointManifest: Codable, Equatable {
         self.artifactPath = artifactURL.path
         self.sha256 = hash
         self.byteCount = data.count
+    }
+
+    public init(schema: String, strategyID: String, artifactPath: String, sha256: String, byteCount: Int) throws {
+        guard schema == "dreamco.training_checkpoint.v1", !strategyID.isEmpty,
+              !artifactPath.isEmpty, sha256.range(of: "^[0-9a-f]{64}$", options: .regularExpression) != nil,
+              byteCount > 0 else {
+            throw TrainingStrategyError.invalidCheckpoint("Checkpoint manifest fields are invalid.")
+        }
+        self.schema = schema
+        self.strategyID = strategyID
+        self.artifactPath = artifactPath
+        self.sha256 = sha256
+        self.byteCount = byteCount
     }
 }
 
@@ -322,14 +335,17 @@ public enum TrainingCertification {
             throw TrainingStrategyError.invalidCheckpoint("Exporter must create a fresh, non-empty staging artifact.")
         }
         let actualHash = Data(SHA256.hash(data: checkpointData)).map { String(format: "%02x", $0) }.joined()
-        guard exported.sha256 == actualHash, exported.byteCount == checkpointData.count else {
-            throw TrainingStrategyError.invalidCheckpoint("Exporter manifest does not match the staged checkpoint bytes.")
+        guard exported.schema == "dreamco.training_checkpoint.v1",
+              exported.strategyID == candidate.strategyID,
+              exported.artifactPath == stagingURL.path,
+              exported.sha256 == actualHash, exported.byteCount == checkpointData.count else {
+            throw TrainingStrategyError.invalidCheckpoint("Exporter manifest does not match the staged checkpoint identity and bytes.")
         }
-        try manager.moveItem(at: stagingURL, to: checkpointURL)
-        let checkpoint = TrainingCheckpointManifest(
+        let checkpoint = try TrainingCheckpointManifest(
             schema: exported.schema, strategyID: exported.strategyID,
             artifactPath: checkpointURL.path, sha256: actualHash, byteCount: checkpointData.count
         )
+        try manager.moveItem(at: stagingURL, to: checkpointURL)
         let passed = improvement > minimumImprovement
         let evidence = TrainingCertificationEvidence(
             schema: "dreamco.training_evidence.v1",
