@@ -59,7 +59,7 @@ That difference is an integration item, not permission to change canonical statu
 
 ## Seven-college strategy alignment
 
-The seven progressive Training Strategy Colleges are centrally defined and versioned in Dreamcobots. Swift participates wherever the task is suitable for native Apple execution, device-local inference, systems integration, or measured performance. Do not create a second Swift-only curriculum or fork the shared method catalog. Swift-specific lesson content may explain implementation details while retaining the shared college, task-family, and evidence identifiers.
+The seven progressive Training Strategy Colleges are being defined in Dreamcobots PR #19491, which is currently an open draft documentation PR at the reviewed snapshot. Treat that proposal as pending until merged and validated. Once canonicalized, Swift participates wherever the task is suitable for native Apple execution, device-local inference, systems integration, or measured performance. Do not create a second Swift-only curriculum or fork the shared method catalog. Swift-specific lesson content may explain implementation details while retaining the shared college, task-family, and evidence identifiers.
 
 ## Sync checklist
 
