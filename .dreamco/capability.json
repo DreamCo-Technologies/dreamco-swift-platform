@@ -5,7 +5,7 @@
   "name": "dreamco-swift-platform",
   "capability_id": "dreamco.swift_platform",
   "domain": "apple_platform",
-  "summary": "Read-only local Apple device resource observation, approval-gated workload preflight, repository-bound BuddyEnvelope HMAC verification, and deterministic Swift Arena submissions.",
+  "summary": "Read-only local Apple device resource observation, approval-gated workload preflight, repository-bound BuddyEnvelope HMAC verification, deterministic Swift Arena submissions, and a native statistical training-strategy baseline.",
   "status": "implemented",
   "implementation_status": "implemented_unverified",
   "integration": {
@@ -20,7 +20,9 @@
       "DeviceProbe.capture",
       "preflight",
       "SignedBuddyEnvelope.verify",
-      "arena/submissions/*/main.swift"
+      "arena/submissions/*/main.swift",
+      "NGramMarkovStrategy",
+      "TrainingCertification.certify"
     ],
     "supported_operations": [
       "local_ram_disk_architecture_probe",
@@ -29,19 +31,26 @@
       "low_power_mode_admission_block",
       "approval_gated_model_resource_preflight",
       "buddy_envelope_signature_verification",
-      "deterministic_arena_fixture_execution"
+      "deterministic_arena_fixture_execution",
+      "statistical_ngram_training",
+      "private_holdout_metric_evaluation",
+      "verified_dataset_split_binding",
+      "checkpoint_export_with_sha256_evidence"
     ]
   },
   "capabilities": [
     {
       "id": "dreamco.swift_platform",
-      "description": "Read-only local device resource observation, workload admission preflight, signed Buddy envelope verification, and tested Swift Arena submissions.",
+      "description": "Read-only local device observation, workload preflight, signed Buddy envelope verification, deterministic Swift Arena submissions, and a native n-gram Markov training baseline with verified holdout evaluation.",
       "status": "implemented",
       "evidence_refs": [
         "Sources/DreamCoSwiftPlatform/BuddyEnvelope.swift",
         "Sources/DreamCoSwiftPlatform/ComputePreflight.swift",
         "Sources/DreamCoSwiftPlatform/DeviceProbe.swift",
-        "Tests/DreamCoSwiftPlatformTests"
+        "Tests/DreamCoSwiftPlatformTests",
+        "Sources/DreamCoSwiftPlatform/TrainingStrategy.swift",
+        "Sources/DreamCoSwiftPlatform/NGramMarkovStrategy.swift",
+        "Tests/DreamCoSwiftPlatformTests/TrainingStrategyTests.swift"
       ]
     }
   ],
@@ -60,10 +69,11 @@
     "tests": [
       "swift test --parallel",
       "Swift Arena executable contract tests",
-      "VC-LOG-001 Python fixture and boundary tests"
+      "VC-LOG-001 Python fixture and boundary tests",
+      "Swift native TrainingStrategy and n-gram Markov certification tests"
     ],
     "benchmarks": [],
     "last_verified_commit": null
   },
-  "notes": "Implemented library and Arena fixture scope is not a production execution runtime. OS resource observations are not hardware attestation. No model download, workload execution, device actuation, or Buddy dispatch is enabled; runtime and production verification remain false."
+  "notes": "The initial native statistical strategy is not a neural model executor. DoRA, AFT, foundation-model training, distillation, RL, local model inference, autonomous dispatch, and production writes remain unimplemented. Runtime and production verification remain false."
 }
