@@ -4,6 +4,7 @@ import Foundation
 struct EventRecord {
     let eventID: String
     let timestamp: String
+    let canonicalJSON: String
     let fields: [String: Any]
 }
 
@@ -49,6 +50,16 @@ func isScalar(_ value: Any) -> Bool {
     if value is String || value is NSNull { return true }
     guard let number = value as? NSNumber else { return false }
     return number.doubleValue.isFinite && abs(number.doubleValue) <= 9_007_199_254_740_991
+}
+
+func canonicalJSONString(_ fields: [String: Any]) -> String? {
+    guard let data = try? JSONSerialization.data(
+        withJSONObject: fields,
+        options: [.sortedKeys, .fragmentsAllowed]
+    ) else {
+        return nil
+    }
+    return String(data: data, encoding: .utf8)
 }
 
 func normalize(_ lines: [String]) -> [String: Any] {
@@ -116,11 +127,26 @@ func normalize(_ lines: [String]) -> [String: Any] {
         fields["event_id"] = eventID
         fields["timestamp"] = timestamp
         fields["event_type"] = eventType
-        validCount += 1
-        if let previous = accepted[eventID], timestamp <= previous.timestamp {
+        guard let canonicalJSON = canonicalJSONString(fields) else {
+            malformed.append(["line": lineNumber, "error": "canonical_serialization_failed"])
             continue
         }
-        accepted[eventID] = EventRecord(eventID: eventID, timestamp: timestamp, fields: fields)
+        validCount += 1
+        if let previous = accepted[eventID] {
+            if timestamp < previous.timestamp {
+                continue
+            }
+            if timestamp == previous.timestamp
+                && !previous.canonicalJSON.utf8.lexicographicallyPrecedes(canonicalJSON.utf8) {
+                continue
+            }
+        }
+        accepted[eventID] = EventRecord(
+            eventID: eventID,
+            timestamp: timestamp,
+            canonicalJSON: canonicalJSON,
+            fields: fields
+        )
     }
 
     let records = accepted.values.sorted {
