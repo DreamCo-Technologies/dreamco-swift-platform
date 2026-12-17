@@ -23,7 +23,7 @@ re: build
 	$(SWIFTC) -dump-ast -module-name DreamCoSwiftPlatform $$(cat .build/re/source-files.txt) > .build/re/module.ast.txt
 	@find .build -type f -path '*/release/*' -name '*.o' -print > .build/re/object-files.txt
 	@test -s .build/re/object-files.txt || { echo "No release object files found under .build/." >&2; exit 1; }
-	@while IFS= read -r object; do nm -g "$object" || exit $?; done < .build/re/object-files.txt > .build/re/symbols.raw.txt
+	@while IFS= read -r object; do nm -g "$$object" || exit $$?; done < .build/re/object-files.txt > .build/re/symbols.raw.txt
 	@test -s .build/re/symbols.raw.txt || { echo "Release object files produced no inspectable symbols." >&2; exit 1; }
 	$(SWIFT_DEMANGLE) < .build/re/symbols.raw.txt > .build/re/symbols.demangled.txt
 	@test -s .build/re/module.sil -a -s .build/re/module.ast.txt -a -s .build/re/symbols.demangled.txt || { echo "Swift SIL, AST, or symbol inspection artifact is missing or empty." >&2; exit 1; }
