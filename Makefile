@@ -19,7 +19,7 @@ re: build
 	$(SWIFTC) -emit-sil -module-name DreamCoSwiftPlatform $$(cat .build/re/source-files.txt) > .build/re/module.sil
 	$(SWIFTC) -dump-ast -module-name DreamCoSwiftPlatform $$(cat .build/re/source-files.txt) > .build/re/module.ast.txt
 	@find .build/release -type f -name '*.o' -print0 | xargs -0 -r nm -g | swift-demangle > .build/re/symbols.demangled.txt
-	@test -s .build/re/module.sil -a -s .build/re/module.ast.txt || { echo "Swift inspection artifacts are incomplete." >&2; exit 1; }
+	@test -s .build/re/module.sil -a -s .build/re/module.ast.txt -a -s .build/re/symbols.demangled.txt || { echo "Swift SIL, AST, or symbol inspection artifact is missing or empty." >&2; exit 1; }
 	@echo "SIL, AST, and demangled symbols written to .build/re/"
 
 clean:
