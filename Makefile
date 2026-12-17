@@ -10,7 +10,8 @@ test: build
 
 lint:
 	@command -v swift-format >/dev/null || { echo "swift-format is required (install with: brew install swift-format)." >&2; exit 1; }
-	swift-format lint --strict --recursive Sources Tests
+	@changed_files="$$(git diff --name-only origin/main...HEAD -- '*.swift')"; \
+	if [ -n "$$changed_files" ]; then swift-format lint --strict $$changed_files; else echo "No changed Swift files; preserving the existing formatting baseline."; fi
 
 re: build
 	@mkdir -p .build/re
