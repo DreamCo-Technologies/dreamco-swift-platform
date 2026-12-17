@@ -10,36 +10,32 @@ permissions:
   contents: read
 
 concurrency:
-  group: swift-platform-ci-${{ github.workflow }}-${{ github.ref }}
+  group: swift-platform-vibe-re-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  test:
-    name: Swift package build and Arena contract tests
+  validate:
+    name: Swift build, lint, tests, and inspection
     runs-on: macos-15
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
-      - name: Check out source
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           persist-credentials: false
-
       - name: Select Swift toolchain
         run: swift --version
-
-      - name: Resolve package dependencies
-        run: swift package resolve
-
-      - name: Build release library
-        run: swift build --configuration release
-
-      - name: Run unit, security-contract, and compiled Arena tests
-        run: swift test --parallel
-
-      - name: Build and verify VC-LOG-001 submission
+      - name: Install Swift formatter
+        run: brew install swift-format
+      - name: Build, lint, test, and inspect
         run: |
-          swiftc -O arena/submissions/vc-log-001/main.swift -o /tmp/vc-log-001
-          python3 tests/test_vc_log_submission.py /tmp/vc-log-001
-
-      - name: Verify no uncommitted generated changes
-        run: git diff --exit-code
+          make build
+          make lint
+          make test
+          make re
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: swift-re-artifacts
+          path: .build/re/
+          if-no-files-found: error
+          retention-days: 7
