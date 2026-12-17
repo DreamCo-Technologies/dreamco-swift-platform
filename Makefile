@@ -10,7 +10,7 @@ test: build
 
 lint:
 	@command -v swift-format >/dev/null || { echo "swift-format is required (install with: brew install swift-format)." >&2; exit 1; }
-	swift-format lint --strict Sources Tests
+	swift-format lint --strict --recursive Sources Tests
 
 re: build
 	@mkdir -p .build/re
