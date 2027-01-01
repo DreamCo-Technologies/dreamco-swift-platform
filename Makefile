@@ -20,7 +20,8 @@ re: build
 	@find Sources -type f -name '*.swift' -print | sort > .build/re/source-files.txt
 	@test -s .build/re/source-files.txt || { echo "No Swift source files found under Sources/." >&2; exit 1; }
 	$(SWIFTC) -emit-sil -whole-module-optimization -module-name DreamCoSwiftPlatform -o .build/re/module.sil $$(cat .build/re/source-files.txt)
-	$(SWIFTC) -dump-ast -module-name DreamCoSwiftPlatform $$(cat .build/re/source-files.txt) > .build/re/module.ast.txt
+	$(SWIFTC) -dump-ast -module-name DreamCoSwiftPlatform $$(cat .build/re/source-files.txt) > .build/re/module.ast.txt 2>&1
+	@grep -q '^(source_file ' .build/re/module.ast.txt || { echo "Swift AST dump contains no source-file nodes." >&2; exit 1; }
 	@find .build -type f -path '*/release/*' -name '*.o' -print > .build/re/object-files.txt
 	@test -s .build/re/object-files.txt || { echo "No release object files found under .build/." >&2; exit 1; }
 	@while IFS= read -r object; do nm -g "$$object" || exit $$?; done < .build/re/object-files.txt > .build/re/symbols.raw.txt
